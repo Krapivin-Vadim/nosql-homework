@@ -9,6 +9,7 @@ import java.util.stream.Stream;
 
 import redis.clients.jedis.Jedis;
 import redis.clients.jedis.JedisPool;
+import redis.clients.jedis.Pipeline;
 
 public class RateLimiter {
 
@@ -35,10 +36,12 @@ public class RateLimiter {
             Instant.now().toEpochMilli() - timeWindowSeconds * 1000,
             Instant.now().toEpochMilli()
     );
+    Pipeline deleter = redis.pipelined();
     redis.zrangeByScore(
                     key, 0, Instant.now().toEpochMilli() - timeWindowSeconds * 1000
             )
-            .forEach(item -> redis.zrem(key, item));
+            .forEach(item -> deleter.zrem(key, item));
+    deleter.sync();
 
     if(requests.size() < maxRequestCount){
       redis.zadd(key, Instant.now().toEpochMilli(), String.valueOf(Instant.now().toEpochMilli()));
