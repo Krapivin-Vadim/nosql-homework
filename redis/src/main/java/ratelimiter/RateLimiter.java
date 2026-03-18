@@ -37,8 +37,8 @@ public class RateLimiter {
     );
     redis.zrangeByScore(
                     key, 0, Instant.now().toEpochMilli() - timeWindowSeconds * 1000
-            ).stream()
-            .map(item -> redis.zrem(key, item));
+            )
+            .forEach(item -> redis.zrem(key, item));
 
     if(requests.size() < maxRequestCount){
       redis.zadd(key, Instant.now().toEpochMilli(), String.valueOf(Instant.now().toEpochMilli()));
