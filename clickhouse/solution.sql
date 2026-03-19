@@ -12,8 +12,8 @@ CREATE TABLE IF NOT EXISTS homework.server_logs
     response_time_ms UInt32,
     status_code UInt16
 ) ENGINE = MergeTree()
-PRIMARY KEY (endpoint)
-ORDER BY (endpoint, timestamp); -- TODO: выберите подходящий порядок сортировки
+PRIMARY KEY (timestamp)
+ORDER BY (timestamp, endpoint); -- TODO: выберите подходящий порядок сортировки
 
 -- 2. Загрузка данных из CSV
 -- Подсказка: можно использовать clickhouse-client с параметром --query

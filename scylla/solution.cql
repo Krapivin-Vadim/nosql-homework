@@ -9,11 +9,19 @@ CREATE TABLE users_posts(
     post_id INT,
     topic_id INT,
     username TEXT,
-    email TEXT,
+    -- email TEXT,  | Полагаю, вы хотели сказать, что email в этой таблице лишний :)
     content TEXT,
     created_at TIMESTAMP,
-    PRIMARY KEY (user_id, created_at)
-) WITH CLUSTERING ORDER BY (created_at desc);
+    PRIMARY KEY (user_id, created_at, post_id)  -- Добавил post_id в ключ партицирования для противодействия insert-update
+) WITH CLUSTERING ORDER BY (created_at desc, post_id desc);
+
+INSERT INTO users_posts(user_id, post_id, topic_id, username, content, created_at)
+VALUES (1, 1, 1, 'Vasya', 'Vasya content', '2026-03-19 16:13:00.000+0000');
+
+INSERT INTO users_posts(user_id, post_id, topic_id, username, content, created_at)
+VALUES (1, 2, 2, 'Vasya', 'Vasya content_2', '2026-03-19 16:13:00.000+0000');
+
+SELECT * FROM users_posts;
 
 SELECT post_id, content, created_at
 FROM users_posts
@@ -42,12 +50,12 @@ ALLOW FILTERING;
      post_id INT,
      user_id INT,
      username TEXT,
-     email TEXT,
+     -- email TEXT,
      content TEXT,
      created_at TIMESTAMP,
-     PRIMARY KEY (topic_id, created_at)
- ) WITH CLUSTERING ORDER BY (created_at desc);
+     PRIMARY KEY (topic_id, created_at, post_id)
+ ) WITH CLUSTERING ORDER BY (created_at desc, post_id desc);
 
 SELECT user_id, username, post_id, created_at
 FROM topics_posts
-WHERE topic_id = 1 and created_at >= '2026-03-17 00:00:00.000+0000' and created_at <= '2026-03-17 23:59:59.999+0000';
+WHERE topic_id = 1 and created_at >= '2026-03-17' and created_at < '2026-03-18';

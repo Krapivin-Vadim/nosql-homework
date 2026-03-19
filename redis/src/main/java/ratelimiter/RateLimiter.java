@@ -5,11 +5,9 @@ import java.io.IOException;
 import java.io.InputStreamReader;
 import java.time.Instant;
 import java.util.List;
-import java.util.stream.Stream;
 
 import redis.clients.jedis.Jedis;
 import redis.clients.jedis.JedisPool;
-import redis.clients.jedis.Pipeline;
 
 public class RateLimiter {
 
@@ -27,26 +25,26 @@ public class RateLimiter {
 
   public boolean pass() {
     // TODO: Implementation
+    long current_time = Instant.now().toEpochMilli();
 
     String key = label + ":SlidingWindow";
     if(!redis.exists(key)){
-      redis.zadd(key, 0,  String.valueOf(Instant.now().toEpochMilli()));
+      redis.zadd(key, 0,  String.valueOf(current_time));
     }
     List<String> requests = redis.zrangeByScore(key,
-            Instant.now().toEpochMilli() - timeWindowSeconds * 1000,
-            Instant.now().toEpochMilli()
+            current_time - timeWindowSeconds * 1000,
+            current_time
     );
-    Pipeline deleter = redis.pipelined();
-    redis.zrangeByScore(
-                    key, 0, Instant.now().toEpochMilli() - timeWindowSeconds * 1000
-            )
-            .forEach(item -> deleter.zrem(key, item));
-    deleter.sync();
+
+    redis.zremrangeByScore(key,
+            0,
+            current_time - timeWindowSeconds * 1000);
 
     if(requests.size() < maxRequestCount){
-      redis.zadd(key, Instant.now().toEpochMilli(), String.valueOf(Instant.now().toEpochMilli()));
+      redis.zadd(key, current_time, String.valueOf(current_time));
       return true;
     };
+
     return false;
   }
 
